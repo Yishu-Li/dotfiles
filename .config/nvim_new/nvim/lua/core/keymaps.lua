@@ -20,6 +20,14 @@ map("n", "<leader>q", "<cmd>quit<CR>", {
 -- Buffers / windows
 -- ------------------------------------------------------------
 
+map("n", "<leader>-", "<cmd>split<CR>", {
+	desc = "Split window below",
+})
+
+map("n", "<leader>|", "<cmd>vsplit<CR>", {
+	desc = "Split window right",
+})
+
 map("n", "<S-BS>", function()
 	vim.api.nvim_buf_delete(0, { force = false })
 end, {
@@ -55,6 +63,104 @@ map("n", "<S-h>", "<cmd>bprevious<CR>", {
 })
 
 -- ------------------------------------------------------------
+-- Auto Completion
+-- ------------------------------------------------------------
+
+-- Manually trigger LSP completion
+vim.keymap.set("i", "<C-Space>", function()
+	vim.lsp.completion.get()
+end, {
+	desc = "LSP completion",
+})
+
+-- Ctrl-J: next completion item
+vim.keymap.set("i", "<C-j>", function()
+	if vim.fn.pumvisible() == 1 then
+		return "<C-n>"
+	end
+
+	return "<C-j>"
+end, {
+	expr = true,
+	desc = "Next completion item",
+})
+
+-- Ctrl-K: previous completion item
+vim.keymap.set("i", "<C-k>", function()
+	if vim.fn.pumvisible() == 1 then
+		return "<C-p>"
+	end
+
+	return "<C-k>"
+end, {
+	expr = true,
+	desc = "Previous completion item",
+})
+
+-- Tab:
+--   - if completion menu is open and nothing is selected,
+--     select the first item and accept it
+--   - if an item is already selected, accept it
+--   - otherwise, insert a normal Tab
+vim.keymap.set("i", "<Tab>", function()
+	if vim.fn.pumvisible() == 1 then
+		local info = vim.fn.complete_info({ "selected" })
+
+		if info.selected == -1 then
+			return "<C-n><C-y>"
+		end
+
+		return "<C-y>"
+	end
+
+	return "<Tab>"
+end, {
+	expr = true,
+	desc = "Accept completion",
+})
+
+-- Shift-Tab: previous completion item when popup is visible,
+-- otherwise keep normal Shift-Tab behavior
+vim.keymap.set("i", "<S-Tab>", function()
+	if vim.fn.pumvisible() == 1 then
+		return "<C-p>"
+	end
+
+	return "<S-Tab>"
+end, {
+	expr = true,
+	desc = "Previous completion item",
+})
+
+-- ------------------------------------------------------------
+-- Command-line Completion
+-- ------------------------------------------------------------
+
+-- Ctrl-J: next command-line completion item
+vim.keymap.set("c", "<C-j>", function()
+	if vim.fn.wildmenumode() == 1 then
+		return "<C-n>"
+	end
+
+	return "<C-j>"
+end, {
+	expr = true,
+	desc = "Next command-line completion",
+})
+
+-- Ctrl-K: previous command-line completion item
+vim.keymap.set("c", "<C-k>", function()
+	if vim.fn.wildmenumode() == 1 then
+		return "<C-p>"
+	end
+
+	return "<C-k>"
+end, {
+	expr = true,
+	desc = "Previous command-line completion",
+})
+
+-- ------------------------------------------------------------
 -- Neovim / tmux pane navigation
 -- ------------------------------------------------------------
 
@@ -70,6 +176,12 @@ map("n", "<C-l>", "<cmd>TmuxNavigateRight<CR>")
 -- ------------------------------------------------------------
 
 map("n", "<leader>ff", function()
+	MiniPick.builtin.files()
+end, {
+	desc = "Find files",
+})
+
+map("n", "<leader><space>", function()
 	MiniPick.builtin.files()
 end, {
 	desc = "Find files",

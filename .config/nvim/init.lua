@@ -1,5 +1,12 @@
--- Point nvim to a venv
-vim.g.python3_host_prog = vim.fn.expand("~/.virtualenvs/neovim/bin/python3")
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 
--- bootstrap lazy.nvim, LazyVim and your plugins
-require("config.lazy")
+-- Keep ripgrep behaviour local to this Neovim config.
+vim.env.RIPGREP_CONFIG_PATH = vim.fn.stdpath("config") .. "/ripgreprc"
+
+require("core.options")
+require("core.plugins")
+require("core.treesitter")
+require("core.lsp")
+require("core.format")
+require("core.keymaps")
